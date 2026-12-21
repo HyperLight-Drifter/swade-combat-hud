@@ -1,5 +1,7 @@
 # SWADE Action Bar — User guide
 
+**AI usage**: The development of this module was assisted by Claude and ChatGPT.
+
 This guide describes the controls and workflows of SWADE Action Bar 0.11.3 for Pathfinder for Savage Worlds for Foundry VTT. 
 
 ## Contents
