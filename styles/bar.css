@@ -1,0 +1,934 @@
+/* SWADE Action Bar: the bar replaces the macro hotbar; the card is the result surface. */
+
+body.sch-hotbar-replaced #hotbar {
+  display: none !important;
+}
+
+body.sch-loaded #board {
+  cursor: crosshair !important;
+}
+
+/* ---------- bar ---------- */
+
+#sch-bar {
+  --sch-slot-width: clamp(43px, 3.55vw, 52px);
+  --sch-slot-height: 49px;
+  position: fixed;
+  bottom: 10px;
+  left: 8px;
+  z-index: 70;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  pointer-events: none;
+  font-size: 12px;
+  color: #d9ccb0;
+}
+
+#sch-bar .sch-half {
+  position: relative;
+  pointer-events: auto;
+  background: rgba(20, 16, 13, 0.93);
+  border: 1px solid #7a5f2e;
+  border-radius: 8px;
+  padding: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+#sch-bar .sch-lbl {
+  position: absolute;
+  top: -20px;
+  left: 4px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d8b35a;
+  text-shadow: 0 1px 2px #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+#sch-bar .sch-verbs {
+  display: flex;
+  gap: 4px;
+  align-items: stretch;
+}
+
+#sch-bar button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  font: inherit;
+}
+
+#sch-bar button:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+#sch-bar .sch-verb {
+  width: 50px;
+  height: 58px;
+  border-radius: 6px;
+  border: 1px solid #4a3d28;
+  background: #231d16;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  color: #d9ccb0;
+  text-align: center;
+}
+
+#sch-bar .sch-verb img {
+  width: 32px;
+  height: 32px;
+  border: none;
+  object-fit: contain;
+}
+
+#sch-bar .sch-verb i {
+  font-size: 20px;
+  line-height: 32px;
+  color: #d8b35a;
+}
+
+#sch-bar .sch-verb.sch-small {
+  width: 44px;
+}
+
+#sch-bar .sch-verb:not(:disabled):hover {
+  border-color: #a8843f;
+  color: #fff;
+}
+
+#sch-bar .sch-verb.on {
+  border: 2px solid #ffcf5a;
+  background: #3b2e18;
+  box-shadow: 0 0 10px rgba(255, 207, 90, 0.5);
+  color: #fff;
+}
+
+#sch-bar .sch-sep {
+  width: 1px;
+  align-self: stretch;
+  background: #4a3d28;
+  margin: 0 3px;
+}
+
+#sch-bar .sch-left {
+  flex: 0 0 auto;
+}
+
+#sch-bar .sch-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 8px;
+  flex: 0 1 max-content;
+  min-width: 0;
+}
+
+#sch-bar .sch-row {
+  display: flex;
+  gap: 4px;
+  align-items: flex-start;
+}
+
+#sch-bar .sch-rl {
+  flex: 0 0 88px;
+  font-size: 10px;
+  line-height: 32px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9c8e74;
+  text-align: right;
+  padding-right: 6px;
+}
+
+#sch-bar .sch-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#sch-bar .sch-chip,
+.sch-maintain-power .sch-chip,
+.sch-prompt .sch-modchips button.sch-chip,
+.sch-prompt .sch-jack-skills .sch-chip {
+  
+  
+}
+
+#sch-bar .sch-chip {
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 5px;
+  border: 1px solid #4a3d28;
+  
+  display: flex;
+  align-items: center;
+  font-size: 11.5px;
+  
+  white-space: nowrap;
+}
+
+#sch-bar .sch-chip small {
+  color: #9c8e74;
+  margin-left: 4px;
+  font-size: 10.5px;
+}
+
+#sch-bar .sch-chip:not(:disabled):hover {
+  border-color: #a8843f;
+  color: #fff;
+}
+
+#sch-bar .sch-chip.sch-item {
+  border-color: #7a5f2e;
+}
+
+#sch-bar .sch-chip.on {
+  border: 2px solid #6fcf6a;
+  background: #1f3320;
+  color: #fff;
+}
+
+#sch-bar .sch-chip.sch-item.on {
+  border-color: #ffcf5a;
+  background: #3b2e18;
+}
+
+#sch-bar .sch-chip.on:disabled {
+  opacity: 0.8;
+}
+
+#sch-bar .sch-none {
+  line-height: 32px;
+  color: #9c8e74;
+  font-style: italic;
+}
+
+/* ---------- cursor badge ---------- */
+
+#sch-badge {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  background: rgba(20, 16, 13, 0.92);
+  border: 1px solid #ffcf5a;
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: #fff;
+}
+
+#sch-badge i {
+  font-style: normal;
+  color: #ffcf5a;
+}
+
+/* ---------- chat card (layout after Better Rolls 2) ---------- */
+
+.sch-card {
+  --sch-raise: #1d5fc4;
+  --sch-success: #1f7a33;
+  --sch-fail: #c4162c;
+  --sch-muted: #6b6257;
+  --sch-line: rgba(0, 0, 0, 0.18);
+  font-size: 12px;
+}
+
+.sch-card .sch-collapsed {
+  display: none !important;
+}
+
+.sch-card .sch-toggle {
+  cursor: pointer;
+}
+
+.sch-card .sch-head {
+  display: grid;
+  grid-template-columns: 38px 1fr 34px;
+  gap: 6px;
+  align-items: center;
+  padding-bottom: 4px;
+  border-bottom: 2px groove var(--sch-line);
+}
+
+.sch-card .sch-portrait {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sch-card .sch-itemimg {
+  width: 34px;
+  height: 34px;
+  border: none;
+  object-fit: contain;
+}
+
+.sch-card .sch-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: #811f21;
+  text-decoration: none;
+}
+
+.sch-card .sch-name.sch-toggle:hover {
+  text-decoration: underline;
+}
+
+.sch-card .sch-action {
+  font-size: 11px;
+  font-weight: normal;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-left: 3px;
+}
+
+.sch-card .sch-trait {
+  font-size: 11.5px;
+  color: var(--sch-muted);
+}
+
+.sch-card .sch-desc {
+  font-size: 11px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 4px 2px;
+  border-bottom: 1px solid var(--sch-line);
+}
+
+.sch-card .sch-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.sch-card .sch-tags span {
+  font-size: 10.5px;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 3px;
+  padding: 0 5px;
+}
+
+
+.sch-card .sch-rollbox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 5px 0 3px;
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.07);
+  border: 1px solid var(--sch-line);
+  border-radius: 4px;
+}
+
+.sch-card .sch-rollbox:hover {
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45);
+}
+
+.sch-card .sch-dice {
+  display: flex;
+  gap: 12px;
+}
+
+.sch-card .sch-die {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.1;
+  min-width: 24px;
+}
+
+.sch-card .sch-die b {
+  font-size: 22px;
+}
+
+.sch-card .sch-die i {
+  font-size: 11px;
+  min-height: 12px;
+}
+
+.sch-card .sch-die small {
+  min-height: 11px;
+  font-size: 9.5px;
+  color: var(--sch-muted);
+}
+
+.sch-card .sch-raise {
+  color: var(--sch-raise);
+}
+
+.sch-card .sch-success {
+  color: var(--sch-success);
+}
+
+.sch-card .sch-fail {
+  color: var(--sch-fail);
+}
+
+.sch-card .sch-dropped {
+  color: #9a948c;
+}
+
+.sch-card .sch-dropped b,
+.sch-card .sch-drow.sch-dropped > span:first-child,
+.sch-card .sch-die.sch-dropped small,
+.sch-card s.sch-was {
+  color: #9a948c;
+  text-decoration: line-through;
+}
+
+.sch-card s.sch-was {
+  font-size: 11px;
+  font-weight: normal;
+  margin-right: 4px;
+}
+
+.sch-card .sch-benny {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.sch-card .sch-benny img {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.sch-card .sch-benny:hover {
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.6);
+}
+
+.sch-card .sch-benny:disabled {
+  opacity: 0.4;
+  cursor: wait;
+}
+
+.sch-card .sch-benny.sch-small {
+  width: 22px;
+  height: 22px;
+}
+
+.sch-card .sch-detail {
+  font-size: 11px;
+  margin: 2px 0 4px;
+}
+
+.sch-card .sch-drow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+  border-bottom: 1px dotted var(--sch-line);
+}
+
+.sch-card .sch-face {
+  display: inline-block;
+  min-width: 17px;
+  margin-left: 2px;
+  padding: 0 2px;
+  text-align: center;
+  border: 1px solid #8a8278;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #222;
+  text-decoration: none;
+}
+
+.sch-card .sch-face.sch-ace {
+  border-color: var(--sch-raise);
+  color: var(--sch-raise);
+  font-weight: bold;
+}
+
+.sch-card .sch-face.sch-one {
+  color: var(--sch-fail);
+}
+
+.sch-card .sch-calc {
+  padding: 3px 4px 0;
+  font-style: italic;
+}
+
+
+.sch-card .sch-dmg {
+  margin-top: 4px;
+}
+
+.sch-card .sch-dmgrow {
+  display: grid;
+  grid-template-columns: 1fr auto auto minmax(70px, auto) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 3px 0;
+  border-top: 1px solid var(--sch-line);
+}
+
+.sch-card .sch-dmg-target {
+  font-weight: bold;
+}
+
+.sch-card .sch-dmg-target:hover {
+  text-decoration: underline;
+}
+
+.sch-card .sch-dmg-total {
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.sch-card .sch-dmg-total small {
+  font-size: 10px;
+  font-weight: normal;
+  margin-left: 3px;
+  color: var(--sch-muted);
+}
+
+.sch-card .sch-dmg-res {
+  font-weight: bold;
+  text-align: right;
+}
+
+.sch-card .sch-wound {
+  color: #a01010;
+}
+
+.sch-card button.sch-down {
+  all: unset;
+  box-sizing: border-box;
+  font-weight: bold;
+  text-align: right;
+  color: #a01010;
+  cursor: pointer;
+  border-bottom: 1px dashed currentColor;
+  white-space: nowrap;
+}
+
+.sch-card button.sch-down:disabled {
+  cursor: default;
+  border-bottom: none;
+}
+
+.sch-card button.sch-down .sch-swap {
+  font-size: 9px;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+.sch-card .sch-shaken {
+  color: #b06000;
+}
+
+.sch-card .sch-none {
+  color: #777;
+}
+
+.sch-card .sch-btn {
+  flex: 0 0 auto;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  line-height: 1.4;
+  background: #811f21;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  padding: 1px 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.sch-card .sch-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.sch-card .sch-apply {
+  width: 24px;
+  height: 22px;
+  padding: 0;
+}
+
+.sch-card .sch-apply.sch-soak {
+  width: auto;
+  padding: 1px 5px;
+  font-size: 10px;
+}
+
+.sch-card .sch-applied {
+  color: var(--sch-success);
+  font-weight: bold;
+  text-align: center;
+  width: 24px;
+}
+
+.sch-card .sch-btn.sch-big {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 4px;
+  font-size: 12px;
+}
+
+.sch-card .sch-notes {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--sch-muted);
+}
+
+.sch-card .sch-decisions, .sch-card [data-sch-controls] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  font-size: 11px;
+}
+.sch-card .sch-decisions .sch-detail { flex-basis: 100%; }
+.sch-card [data-sch-controls]:empty { display: none; }
+.sch-card [data-sch-controls] button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+}
+.sch-card [data-sch-controls] img { width: 15px; height: 15px; border: 0; }
+.sch-card [data-choice=defeat] { background: transparent; color: var(--sch-muted); border: 1px solid var(--sch-line); }
+
+.sch-card [data-sch-controls][hidden] { display: none; }
+/* Popup host: one popup at a time, in the middle of the screen (popups.js places it). */
+#sch-prompts {
+  position: fixed;
+  z-index: 9999;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+#sch-prompts[hidden] { display: none; }
+.sch-card.sch-prompt {
+  --sch-line:#ffffff26; --sch-muted:#c6b89f; --sch-raise:#8fc9ff; --sch-success:#a9df94; --sch-fail:#ff9890;
+  position: relative;
+  width: 320px;
+  max-width: 94vw;
+  max-height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  pointer-events: auto;
+  background: #211b15;
+  color: #eee2ca;
+  border: 1px solid #ad8b4e;
+  border-radius: 7px;
+  padding: 12px 16px;
+  box-shadow: 0 5px 22px #0009;
+  font-size: 14px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.sch-card.sch-prompt[hidden] { display: none; }
+.sch-prompt strong { color: #ffcf5a; }
+.sch-soak [data-sch-controls] { margin-top: 9px; }
+.sch-soak button.sch-keep { color: #eee2ca; background: #44392c; }
+
+#sch-badge .sch-cursor-die {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  margin: 1px 2px;
+  padding: 0 3px;
+  border-radius: 5px;
+  background: #483c2b;
+  color: #eee3c9;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+#sch-badge .sch-cursor-die:first-child { background: #ffcf5a; color: #241a0c; }
+
+#sch-bar .sch-heading {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  max-width:100%;
+  padding:0 2px 5px;
+  color:#e4c684;
+  font-weight:600;
+  border-bottom:1px solid #55432a;
+  white-space:nowrap;
+  pointer-events:auto;
+}
+#sch-bar .sch-heading img {width:21px;height:21px;border:none;}
+#sch-bar .sch-heading>span:first-of-type:not(.sch-counter) {overflow:hidden;text-overflow:ellipsis;margin-right:auto;}
+#sch-bar .sch-counter {display:inline-flex;align-items:center;gap:2px;letter-spacing:normal;text-transform:none;}
+#sch-bar .sch-counter button {display:inline-grid;place-items:center;min-width:21px;height:22px;border-radius:4px;background:#423724;color:#ffdf9a;font-size:14px;}
+#sch-bar .sch-counter button:hover {background:#6b5636;}
+#sch-bar .sch-weapon {width:auto;min-width:54px;max-width:118px;height:auto;min-height:54px;padding:3px;}
+#sch-bar .sch-weapon img {width:32px;height:32px;object-fit:contain;}
+#sch-bar .sch-left {flex:0 1 auto;min-width:0;}
+#sch-bar .sch-verbs {flex-wrap:wrap;}
+#sch-bar .sch-verb:not(.sch-weapon) {flex:0 0 var(--sch-slot-width);width:var(--sch-slot-width);min-width:var(--sch-slot-width);max-width:var(--sch-slot-width);height:var(--sch-slot-height);min-height:var(--sch-slot-height);max-height:var(--sch-slot-height);white-space:nowrap;}
+#sch-bar .sch-verb img {max-height:30px;}
+#sch-bar .sch-right {flex:1 0 min(330px,44%);box-sizing:border-box;}
+#sch-bar .sch-right .sch-chip {height:26px;padding:0 6px;}
+#sch-bar .sch-rl {line-height:26px;flex-basis:80px;}
+.sch-checkline {display:flex;align-items:start;gap:5px;margin:5px 0;}
+.sch-checkline details {flex:1;}
+.sch-checkline summary {cursor:pointer;}
+.sch-checkline summary b {font-size:18px;float:right;}
+.sch-checkline .sch-btn {width:auto;}
+@media(max-width:1100px){
+  #sch-bar .sch-verbs{gap:2px;}
+  #sch-bar .sch-rl {flex-basis:64px;font-size:9px;}
+}
+#sch-bar .sch-rowlist {
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+#sch-bar .sch-rowlist .sch-row {flex-shrink:0;}
+#sch-bar .sch-left {box-sizing:border-box;}
+#sch-bar .sch-heading {box-sizing:border-box;}
+#sch-bar .sch-right .sch-counter {flex:none;}
+
+#sch-bar .sch-left .sch-lbl {display:none;}
+#sch-bar .sch-verb:not(.sch-weapon) span {font-size:10px;}
+#sch-bar .sch-counter {font-weight:400;color:#d9ccb0;}
+#sch-bar .sch-heading img {border-radius:4px;}
+.sch-card .sch-unified {flex:1 0 100%;box-sizing:border-box;min-width:0;}
+.sch-unified details {min-width:0;flex:1;}
+.sch-unified .sch-detail {margin-top:5px;}
+.sch-prompt .sch-name {color:#ffd47c;}
+.sch-prompt .sch-trait,.sch-prompt .sch-die small {color:#d5c6ad;}
+.sch-prompt .sch-unified {background:#ffffff09;margin:8px 0;}
+.sch-prompt .sch-head {margin-bottom:7px;}
+.sch-prompt .sch-detail {color:inherit;background:transparent;}
+.sch-prompt .sch-adjust,.sch-prompt footer {display:flex;gap:5px;align-items:center;margin-top:8px;}
+.sch-prompt .sch-adjust span {margin-right:auto;}
+.sch-prompt footer {flex-wrap:wrap;}
+.sch-prompt .sch-adjust button,.sch-prompt button.sch-btn {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  font-size:13px;width:auto;min-width:30px;min-height:28px;height:auto;
+  padding:5px 8px;cursor:pointer;background:#483b2d;color:#fff4db;
+  border:1px solid #726044;border-radius:4px;margin:0;
+}
+.sch-prompt footer .sch-btn,.sch-prompt [data-sch-controls] button {flex:1;}
+.sch-prompt footer img {width:17px;height:17px;border:none;}
+.sch-prompt button[data-confirm],.sch-prompt button[data-choice=soak] {background:#852f27;}
+.sch-prompt button:hover {border-color:#ffcf5a;}
+.sch-card .sch-prompt-head {grid-template-columns:auto minmax(0,1fr) auto;}
+.sch-card .sch-prompt-head .sch-title {grid-column:2;}
+.sch-card .sch-unified {align-items:flex-start;}
+.sch-card .sch-unified summary {display:block;cursor:pointer;list-style:none;}
+.sch-card .sch-unified summary::-webkit-details-marker {display:none;}
+.sch-card .sch-caption {display:block;font-size:12px;font-weight:bold;margin-bottom:4px;overflow-wrap:anywhere;}
+.sch-card .sch-unified .sch-benny {align-self:center;}
+.sch-card .sch-dice {flex-wrap:wrap;}
+.sch-card .sch-unified .sch-detail {font-size:12px;}
+.sch-card details.sch-rowdetail>summary {display:flex;cursor:pointer;list-style:none;}
+.sch-card details.sch-rowdetail>summary::-webkit-details-marker {display:none;}
+.sch-card .sch-result {font-weight:600;align-items:center;margin-top:4px;border-bottom:none;}
+.sch-prompt .sch-sets {display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.sch-prompt button.sch-set {justify-content:space-between;width:100%;padding:6px 10px;}
+.sch-prompt .sch-set .sch-dice {display:flex;gap:4px;}
+.sch-prompt .sch-set .sch-die {min-width:28px;}
+.sch-card .sch-rr {display:inline-flex;align-items:center;gap:3px;align-self:center;}
+.sch-card .sch-free {
+  flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;min-height:0;padding:0;margin:0;
+  border:1px solid var(--sch-line);border-radius:50%;background:transparent;color:inherit;font-size:12px;line-height:1;cursor:pointer;
+}
+.sch-card .sch-free.sch-small {width:20px;height:20px;font-size:10px;}
+.sch-card .sch-free:hover {box-shadow:0 0 0 2px rgba(59,130,246,0.6);}
+.sch-card .sch-free:disabled {opacity:0.4;cursor:wait;}
+#sch-bar .sch-chips + .sch-improv {padding-top:3px;border-top:1px solid #55432a;}
+
+/* 0.7.0 powers */
+#sch-bar .sch-heading .sch-pp {font-size:11px;opacity:.85;white-space:nowrap;margin:0 6px;flex:none;}
+#sch-bar .sch-recharge {gap:4px;white-space:nowrap;}
+#sch-bar .sch-recharge img {width:16px;height:16px;border:none;flex:none;}
+.sch-card .sch-prow {padding:3px 0;border-top:1px solid var(--sch-line);}
+.sch-card .sch-prow .sch-dmg-target {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sch-card .sch-peffect {display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.sch-card .sch-peffect .sch-dmg-res {text-align:left;word-break:normal;overflow-wrap:normal;}
+.sch-card .sch-prow .sch-pright {display:flex;gap:3px;flex:none;}
+.sch-card .sch-pweapons {display:flex;flex-wrap:wrap;gap:3px;padding-top:3px;}
+
+/* 0.8.0 lasting effects: Active row and Maintain popup */
+#sch-bar .sch-active {gap:2px;padding-right:3px;}
+#sch-bar .sch-endpower {width:20px;height:20px;margin-left:4px;padding:0;border:none;border-radius:4px;background:transparent;color:#c9a46a;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+#sch-bar .sch-endpower:hover {background:#5a2a20;color:#fff;}
+.sch-maintain-power .sch-maintain-rows {display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.sch-maintain-power .sch-chip {height:28px;padding:0 8px;border-radius:5px;border:1px solid #4a3d28;font-size:11.5px;display:flex;align-items:center;white-space:nowrap;cursor:pointer;}
+.sch-maintain-power .sch-chip small {color:#9c8e74;margin-left:4px;font-size:10.5px;}
+.sch-maintain-power .sch-chip.on {border-color:#c9a46a;background:#3a2e1c;color:#fff;}
+/* 0.9.0 reminders */
+.sch-remind .sch-remind-text {margin-top:6px;font-size:12px;color:#d9ccb0;line-height:1.35;}
+.sch-remind .sch-btn.sch-primary {border-color:#c9a46a;background:#3a2e1c;color:#fff;}
+
+/* 0.9.5 modifier chips in roll popups */
+.sch-prompt .sch-modchips {display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;}
+.sch-prompt .sch-modchip {padding:1px 7px;border:1px solid #4a3d28;border-radius:10px;background:#231d16;color:#d9ccb0;font-size:11px;white-space:nowrap;}
+.sch-prompt .sch-modchip b {color:#fff;font-weight:600;}
+
+/* Edge choices use the existing chip/button language. */
+.sch-edge-ability label { display:flex; align-items:center; gap:6px; margin:4px 0; }
+.sch-edge-ability label > select,.sch-edge-ability label > input:not([type=checkbox]) { flex:1; min-width:0; }
+.sch-flex-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px 8px; }
+.sch-flex-choices label { margin:0; font-size:12px; }
+.sch-flex-choices a { color:#ffd47c; text-decoration:underline; cursor:pointer; }
+.sch-flex-choices input { flex:none; }
+.sch-prompt .sch-modchips button.sch-chip {
+  padding:1px 7px;border:1px solid #4a3d28;border-radius:10px;font-size:11px;white-space:nowrap;width:auto;
+}
+.sch-prompt .sch-modchips button.sch-chip.on {border-color:#c9a46a;background:#3a2e1c;color:#fff;}
+
+/* Power header: existing modifier controls above the voluntary Shorting control. */
+#sch-bar .sch-power-heading > .sch-heading:first-child {border-bottom:none;padding-bottom:2px;}
+#sch-bar .sch-power-cost .sch-pp {margin:0 auto 0 0;flex:1;opacity:1;}
+#sch-bar .sch-power-cost .sch-shortfall {color:#ff9b88;}
+#sch-bar .sch-power-cost .sch-counter button:disabled {opacity:.4;cursor:default;}
+
+.sch-card .sch-detail .sch-drow > span {min-width:0;overflow-wrap:anywhere;}
+.sch-card .sch-detail .sch-drow > span:last-child {text-align:right;}
+.sch-card .sch-detail s.sch-dropped {text-decoration:line-through;}
+
+/* 0.10.5: consistent selection layout and contextual accent. */
+#sch-bar .sch-trait-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(91px,1fr));gap:4px;flex:1 1 auto;min-width:0;}
+#sch-bar .sch-attribute-grid {grid-template-columns:repeat(5,minmax(0,1fr));}
+#sch-bar .sch-trait-grid .sch-chip {width:100%;height:auto;min-height:26px;white-space:normal;overflow-wrap:anywhere;justify-content:center;text-align:center;padding:3px 4px;}
+#sch-bar .sch-combat-maneuvers {border-bottom:1px solid #55432a;padding-bottom:4px;}
+#sch-bar .sch-chip.sch-contextual,.sch-prompt .sch-modchips button.sch-contextual {color:#d9ccb0;background:#231d16;border-color:#5285a9;}
+#sch-bar .sch-chip.sch-contextual.on,.sch-prompt .sch-modchips button.sch-contextual.on {color:#fff;background:#285c7d;border:2px solid #a4d8ff;}
+
+/* Correction buttons sit within the existing active chips, not another menu. */
+#sch-bar .sch-correct {
+  display:inline-flex;align-items:center;gap:4px;
+  min-width:0;width:auto;padding:0;margin:0;
+  background:none;border:0;box-shadow:none;color:inherit;font:inherit;
+}
+#sch-bar .sch-correct:hover {text-decoration:underline;}
+#sch-bar input[data-manual-damage]{width:8em;}
+#sch-bar input[data-object-hardness] {
+  flex:0 0 76px;
+  width:76px;
+  min-width:76px;
+  max-width:76px;
+  height:26px;
+  box-sizing:border-box;
+  padding:0 6px;
+  border:1px solid #a48a61;
+  border-radius:5px;
+  background:#251d14;
+  color:#fff1d2;
+  caret-color:#fff1d2;
+  font-size:13px;
+  font-weight:600;
+  line-height:normal;
+  text-align:center;
+}
+#sch-bar input[data-object-hardness]::placeholder {color:#bfae90;opacity:1;font-size:11px;}
+#sch-bar input[data-object-hardness]:focus {outline:1px solid #e6bd77;outline-offset:1px;}
+
+/* Character-specific shortcuts sit directly under the main left-hand menu. */
+#sch-bar:has(.sch-shortcuts){flex-wrap:wrap-reverse;align-items:flex-start;}
+#sch-bar .sch-left:has(.sch-shortcuts){min-width:min(calc(10 * var(--sch-slot-width) + 50px),100%);}
+#sch-bar:has(.sch-shortcuts) .sch-right{flex:1 1 min(330px,100%);min-width:0;}
+#sch-bar .sch-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: 100%;
+  gap: 4px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #4a3d28;
+}
+#sch-bar .sch-shortcut {
+  flex: 0 0 var(--sch-slot-width);
+  width: var(--sch-slot-width);
+  min-width: var(--sch-slot-width);
+  max-width: var(--sch-slot-width);
+  height: var(--sch-slot-height);
+  min-height: var(--sch-slot-height);
+  max-height: var(--sch-slot-height);
+  border-radius: 5px;
+  border: 1px solid #4a3d28;
+  background: #231d16;
+  text-align: center;
+}
+/* Both left-menu rows use the same icon and label geometry. */
+#sch-bar .sch-left .sch-verb,
+#sch-bar .sch-left .sch-shortcut {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 0; font-size: 10px; line-height: normal;
+}
+#sch-bar .sch-left .sch-verb img,
+#sch-bar .sch-left .sch-shortcut img {
+  flex: none; width: 32px; height: 30px; object-fit: contain; border: 0;
+}
+#sch-bar .sch-left .sch-verb i,
+#sch-bar .sch-left .sch-shortcut i {
+  flex: none; width: 32px; height: 30px; font-size: 20px; line-height: 30px;
+  text-align: center; color: #d8b35a;
+}
+#sch-bar .sch-left .sch-verb span,
+#sch-bar .sch-left .sch-shortcut span {
+  flex: none; font-size: 10px; line-height: 12px;
+  max-width: calc(100% - 2px); overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+#sch-bar .sch-shortcut.sch-empty-slot {background: rgba(43,34,25,.4); border-style: dashed; cursor: default;}
+#sch-bar .sch-shortcut:not(.sch-empty-slot):not(:disabled):hover,
+#sch-bar .sch-shortcut.sch-drop {border-color: #d8b35a; background: #423724;}
+.sch-prompt .sch-jack-skills {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+.sch-prompt .sch-jack-skills .sch-chip {
+  font:inherit; font-size:12px; min-height:28px; padding:3px 4px; 
+  border:1px solid #55432e;  border-radius:4px; cursor:pointer;
+}
+.sch-prompt .sch-jack-skills .sch-chip.on {border-color:#c9a46a;background:#3a2e1c;color:#fff;}
+.sch-prompt .sch-inspiration-count input[data-count] {
+  flex:0 0 3.2em; width:3.2em; min-width:0; height:30px; text-align:center;
+  color:#fff1cf !important; -webkit-text-fill-color:#fff1cf; background:#231d16;
+  border:1px solid #806944; font-size:16px; font-weight:700;
+}
+.sch-prompt .sch-inspiration-count [data-minus],.sch-prompt .sch-inspiration-count [data-plus] {flex:0 0 30px;}
+
+
+/* Pointer-driven shortcut drag; no browser DragEvent/DataTransfer dependency. */
+#sch-bar [data-sch-shortcut-source] {
+  cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none;
+}
+#sch-bar [data-sch-shortcut-source] img { -webkit-user-drag: none; }
+body.sch-shortcut-dragging, body.sch-shortcut-dragging * { cursor: grabbing !important; }
+.sch-shortcut-ghost {
+  position: fixed; z-index: 10001; pointer-events: none; user-select: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; min-width: 46px; max-width: 112px; padding: 5px;
+  background: #231d16; border: 1px solid #d8b35a; border-radius: 5px;
+  color: #d9ccb0; font-size: 10px; text-align: center;
+  box-shadow: 0 2px 8px #0008;
+}
+.sch-shortcut-ghost img { width: 30px; height: 30px; border: none; object-fit: contain; }
+.sch-shortcut-ghost i { color: #d8b35a; font-size: 24px; }
+.sch-shortcut-ghost span { max-width: 100%; overflow-wrap: anywhere; }

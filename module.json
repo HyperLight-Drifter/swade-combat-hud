@@ -1,0 +1,35 @@
+{
+  "id": "swade-combat-hud",
+  "title": "SWADE Action Bar",
+  "description": "Replaces the macro hotbar with a combat action bar for SWADE: pick an action and its modifiers, click tokens to target, double-click to roll. Results land on one chat card with Apply, Apply to all and benny reroll. Traits, maneuvers, Conviction, multi-target attacks, Soak, Injuries, Disarm and Hold. Native item actions, standalone abilities and conditional modifiers.",
+  "version": "0.11.3",
+  "authors": [
+    {
+      "name": "MG"
+    }
+  ],
+  "compatibility": {
+    "minimum": "14",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "swade",
+        "type": "system",
+        "compatibility": {
+          "minimum": "6.0.4"
+        }
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.js"
+  ],
+  "styles": [
+    {
+      "src": "styles/bar.css"
+    }
+  ],
+  "socket": true
+}
