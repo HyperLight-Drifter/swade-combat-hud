@@ -8,7 +8,7 @@
 - The official Pathfinder for Savage Worlds content you intend to use. The module was developed using Core Rules, Bestiary 1 and manually configured Magus content. Other content is not comprehensively reviewed.
 - A GM online for shared actions that need GM permissions.
 
-SWADE Action Bar works independently of Better Rolls 2. **Disable Better Rolls 2 in worlds where you use the Action Bar** to avoid conflicting roll and chat workflows.
+Generally, don't use other SWADE automation modules as these will most likely clash with this one. As Action Bar used Better Rolls 2 for inspiration, it is specifically incompatible with it (efficiently replacing it, or at least trying to). 
 
 ## Installing manually
 

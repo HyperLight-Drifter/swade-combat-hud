@@ -2,7 +2,7 @@
 // Draw with SWADE's deck; recipients accept or decline on a normal HUD chat card.
 import {commandEligible} from "./leadership.js";
 import {MODULE_ID} from "./config.js";
-import {distanceInSquares,hasEdge} from "./swade.js";
+import {hasEdge} from "./swade.js";
 import {heading,portraitOf,resultLine,cardHtml} from "./view.js";
 import {esc} from "./extras.js";
 import {request} from "./turns.js";
@@ -17,7 +17,7 @@ export function tacticianCards(a){
 }
 export function tacticianTracked(a){return !!fightFor(a);}
 function qualifies(source,target){
-  return commandEligible(source,target);
+  return commandEligible(source,target,{checkRange:false});
 }
 function content(a,t,label,status,old=""){
   const controls=status==="pending"?'<button class="sch-btn" data-tactician-answer="accept">Accept</button><button class="sch-btn" data-tactician-answer="decline">Decline</button>':"";
@@ -60,7 +60,7 @@ export async function handleTactician(req,user){
   }
   if(req.op!=="offer")throw Error("Invalid Tactician action.");
   const target=fromUuidSync(req.target)?.object,t=target?.combatant;
-  if(!qualifies(source,target)||!t||t.parent!==c||(!user.isGM&&target.document.hidden))throw Error("Choose an eligible ally in Command Range.");
+  if(!qualifies(source,target)||!t||t.parent!==c||(!user.isGM&&target.document.hidden))throw Error("Choose an eligible ally in the encounter.");
   await a.setFlag(MODULE_ID,"tactician",{combat:c.id,round:c.round,cards:old.map(x=>x.id===card.id?{...x,used:true}:x)});
   await post(a,card.label,"pending",target,{recipient:t.id,source:source.document.uuid,combat:c.id,round:c.round,card:card.id,label:card.label,old:t.system.cardString??"",status:"pending"});
 }

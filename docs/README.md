@@ -1,6 +1,6 @@
 # SWADE Action Bar — User guide
 
-This guide describes the controls and workflows of SWADE Action Bar 0.11.3 for Foundry VTT 14 and Pathfinder for Savage Worlds. It assumes you already know the rules of the game; it is a guide to using the HUD, not a replacement for the rulebook.
+This guide describes the controls and workflows of SWADE Action Bar 0.11.3 for Pathfinder for Savage Worlds for Foundry VTT. 
 
 ## Contents
 
@@ -22,7 +22,5 @@ The right-hand panel changes to suit the current action. Once the action is comp
 ![Combat category and weapon selection](images/combat-selection.webp)
 
 *The Action Bar has two parts: the left-hand category bar and character-specific shortcut slots, and the contextual panel on the right. With Combat selected, maneuvers, equipped weapons and improvised weapons are offered.*
-
-Examples throughout the guide show different characters and rolls from a test scene. The displayed numbers and selected options are examples, not required settings.
 
 **Next:** [Installation and settings](installation.md)

@@ -4,10 +4,10 @@ export {GENERIC_MODS,PROFILES} from "./power-definitions.js";
 import {keepTrait} from "./roll-results.js";
 import {smiteEffectFor,existingExternalPower} from "./power-effects.js";
 import {applyEntangled} from "./status.js";
-import {poolOf,powerPool,settlePP,changePP,castPayable,nativePowerCost,rechargePool} from "./resources.js";
+import {poolOf,powerPool,settlePP,changePP,castPayable,nativePowerCost,rechargePool,castingPools} from "./resources.js";
 import {nativeRuleModifier} from "./native-data.js";
 import {chip,row as renderRow,panel as renderPanel} from "./components.js";
-import {recallAmount,magusMagical,magusPool,magusPower,reflectionAvailable,reflectPower,spellstrikeEligible,trueMagus,magusMapHint} from "./magus.js";
+import {recallAmount,isMagus,magusMagical,magusPool,magusPower,reflectionAvailable,reflectPower,spellstrikeEligible,trueMagus,magusMapHint} from "./magus.js";
 import {isMagicalWeapon} from "./sheet.js";
 import {itemPowerMeta,itemCastData,cardPowerItem,availableItemCharges,shouldConsume} from "./item-powers.js";
 import {visionPenalty,illuminationMod,elvenFreeLabel,ancestryAbility} from "./ancestries.js";
@@ -19,8 +19,8 @@ import { choiceChips } from "./edge-mods.js";
 import { CHIPS, MODULE_ID, chipMod } from "./config.js";
 import { state, runningValue, memoryFor } from "./state.js";
 import {
-  assignedModifiers, confirmExtraCritfail, distanceInSquares, getTrait, hasEdge, rollTrait, show3d, traitDice,
-  traitDieLabel, traitLabel, traitSwid, rangeBands,
+  assignedModifiers, confirmExtraCritfail, getTrait, hasEdge, rollTrait, show3d, traitDice,
+  traitDieLabel, traitLabel, traitSwid, rangeBands, rangeBandModifier,
   previewModifiers, rollEvidence, archiveHits, rollManualTrait, rollSnapshot,
 } from "./swade.js";
 import { judgeDice, signed } from "./rules.js";
@@ -528,10 +528,8 @@ function smiteWeapons(tokens) {
   return choices;
 }
 
-/** Real, configured actor pools only; no synthetic empty general pool. */
-export function rechargePools(actor) {
-  return Object.keys(actor?.system?.powerPoints??{}).map(key=>poolOf(actor,key)).filter(p=>p.max>0);
-}
+/** Selection and detail recharge use the same usable native pool inventory. */
+export const rechargePools=castingPools;
 function rechargeChip(actor,p,item=null,{showPool=false}={}) {
   if(!p||p.max<=0)return "";
   const amount=recallAmount(actor,item,p.key);
@@ -774,6 +772,7 @@ export async function castPower(bar, actor, token, item, clicked, aim = null) {
   const tool=prof.manualTool&&!recipients.length&&!state.cantrip;
   const bookkeeping=(manualEffect||tool||areaSilence&&!recipients.length)&&!state.cantrip;
   const range = rangeInfo(actor, item, rangeMult(item));
+  // Range is descriptive; manual targeting is not blocked by distance.
   // Rate of Fire assigns each die to a target afterwards, as for a weapon.
   const rof = !delivery&&!state.godMode && !state.cantrip && !item.system.innate && selectedMods(item).some((m) => prof.mods?.[m.spec]?.rof);
   if (!summon && !manualEffect && !manualSound && !areaSilence && !tool && !manualOpposition && !recipients.length && range.kind !== "other" && !rof) return warn("Select a target first.");
@@ -782,12 +781,6 @@ export async function castPower(bar, actor, token, item, clicked, aim = null) {
   const smite = item.system.swid === "smite" && !state.cantrip&&!spiritual;
   const weapons = smite ? smiteWeapons(recipients).filter((w) => w.on) : [];
   if (smite && !weapons.length) return warn("Choose at least one weapon for Smite.");
-  const bearers = smite ? [...new Set(weapons.map((w) => w.token))] : recipients;
-  for (const r of bearers) {
-    if (r === token || range.squares == null || areaSilence || state.spellstrikeWeapon) continue;
-    const d = distanceInSquares(token.document, r.document);
-    if (d > range.squares + 0.001) return warn(`${r.name} is ${Math.round(d)}" away, beyond ${item.name}'s range (${range.text}).`);
-  }
   if (prof.aspect && !state.ptrait) return warn("Choose the Trait to boost or lower.");
   const chosenSummon=summon&&!state.cantrip?summonChoice(item):null;
   if(summon&&!state.cantrip&&!chosenSummon)return warn("No valid Rank / Cost / Servant table on this power.");
@@ -914,9 +907,6 @@ async function castArea(bar, actor, token, item, aim, clicked=null) {
   const shape = shapeOf(item);
   if (!aim && area.anchor !== "self") return warn("Place the template first.");
   const range = rangeInfo(actor, item, rangeMult(item));
-  if (!state.spellstrikeWeapon && area.anchor === "point" && SHAPES[shape].kind === "circle" && range.squares != null && squaresTo(token, aim) > range.squares + 0.001) {
-    return warn(`The template's centre is beyond ${item.name}'s range (${range.text}).`);
-  }
   const { geom, tokens } = areaTargets(actor, token, item, aim, state.excluded ?? new Set());
   const c = castCost(actor, item, tokens);
   if (c.payable > c.pool.value) return warn(c.noShort ? "Not enough Power Points; this power cannot short." : `Not enough Power Points. Select at least ${c.total - c.pool.value} Shorting, or reduce the cost.`);
@@ -981,7 +971,7 @@ export async function castAreaItem(actor,token,item,aim,ctx,choices=[]){
   const area=areaOf(item),shape=shapeOf(item);
   if(!area||!shape||!aim)return warn("Place the template first.");
   const {geom,tokens}=areaTargets(actor,token,item,aim,state.excluded??new Set());
-  const {attackModifiers}=await import("./attack.js");
+  const {attackModifiers,activateWildAttack}=await import("./attack.js");
   const {nativeTrait}=await import("./native-actions.js");
   const {modeData,postAttackCard}=await import("./card.js");
   const chatMode=modeData();
@@ -1005,13 +995,7 @@ export async function castAreaItem(actor,token,item,aim,ctx,choices=[]){
   let rangeMod=0,areaDistance=null;
   if(SHAPES[shape].kind==="circle"){
     const distance=areaDistance=squaresTo(token,aim);
-    if(range){
-      if(distance>range.long+0.001)return warn("Template centre beyond Long Range.");
-      rangeMod=distance>range.medium+0.001?-4:distance>range.short+0.001?-2:0;
-    }else{
-      const limit=raw.match(/up to (\d+)\s*(?:"|”|&quot;)/i);
-      if(limit&&distance>Number(limit[1])+0.001)return warn("Template centre beyond item range.");
-    }
+    if(range)rangeMod=rangeBandModifier(distance,range)?.value??0;
   }
   // Native resource data takes priority. Explicit single-use weapon descriptions
   // with no configured ammo use the existing stack quantity. Damage-only follow-up
@@ -1036,6 +1020,7 @@ export async function castAreaItem(actor,token,item,aim,ctx,choices=[]){
   ctx.powerData=power;
   let roll=null,modifiers=[],dice=[],critfail=false,confirm=null;
   if(ctx.trait){
+    await activateWildAttack(ctx);
     const {mods}=attackModifiers(ctx,null);
     if(rangeMod)mods.push({label:"Range",value:rangeMod});
     const previous=[...game.user.targets];
@@ -1707,9 +1692,7 @@ async function applyContest(card, r) {
 
 /** The pool Drain Power Points takes from: the target's fullest pool. */
 function drainPool(actor) {
-  const pools = Object.entries(actor.system.powerPoints ?? {}).filter(([, v]) => v && typeof v === "object" && "value" in v);
-  pools.sort((a, b) => (Number(b[1].value) || 0) - (Number(a[1].value) || 0));
-  return pools[0]?.[0] ?? null;
+  return castingPools(actor).sort((a,b)=>b.value-a.value)[0]?.key??null;
 }
 
 // Extra Arcana: only offer Reflection on an actual successful HUD activation,

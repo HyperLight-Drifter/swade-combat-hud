@@ -26,19 +26,17 @@ Some actions, such as Defend or resource controls, act immediately when clicked.
 
 ![Weapon modifiers, Wild Attack and two-action penalty](images/combat-modifiers.webp)
 
-*Valeros has selected his longsword. The highlighted Wild Attack and two-action options are active. Fighting is the selected attack mode; the header contains separate manual Attack and Damage controls. The cursor badge still says "no target" because the attack is not yet committed to a target.*
+*Valeros has selected his longsword. The highlighted Wild Attack and two-action options are active. Fighting is the skill in use (for some other weapon, it will offer Fighting for Melee and Athletics for throwing); the header contains separate manual Attack and Damage custom modifiers. The cursor badge still says "no target" because the attack is not yet committed to a target.*
 
 - Click a modifier to select or deselect it. Where options are mutually exclusive, choose the one you need.
 - Relevant automatic and suggested contextual modifiers are based on the acting character, the selected action and, where applicable, the targets.
 - Use the **− / +** controls beside the numeric modifier to adjust a roll manually. Click the number to reset it.
-- Cover, illumination and other situational options can be overridden when the table's circumstances require it.
-- Most one-action choices reset after resolution. The selected weapon's attack mode may be remembered for the session.
+- You can always deselect (pre-)selected options
+- Action choices reset after resolution. 
 
 ## Trait rolls
 
-Open **Trait**, then select an attribute or skill. Choose the applicable options, such as Group Roll or an unskilled attempt, when available. Set any penalties or bonuses and double-click empty ground to roll without a target.
-
-You can also click an attribute, skill, weapon or power on a character sheet to load it into the Action Bar when the actor has a token on the current scene. Shift-click retains the system's normal roll behavior.
+Open **Trait**, then select an attribute or skill. Choose the applicable options, such as Group Roll or an unskilled attempt. Set any penalties or bonuses and double-click empty ground to roll without a target.
 
 ## Tests
 

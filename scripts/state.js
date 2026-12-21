@@ -5,26 +5,8 @@ import { hasEdge } from "./swade.js";
 /** Track whether Run was performed this turn. Its penalty remains an action choice. */
 const turnMemory = new Map();
 
-export const state = {
-  mode: "idle", // idle | choosing | loaded | busy
-  verb: null,
-  itemId: null,
-  disarm:false,
-  breakThings:false,
-  hardnessPreset:null,hardnessCustom:"",
-  multiMode: null, // Selected before rolling. The live dice belong to the bar after rolling.
-  actionKey: "formula", // "formula" = the weapon's own attack, else an additional trait action key
-  damageKey: "damage", // "damage" = the weapon's own damage, else an additional damage action key
-  chips: new Set(),
-  edgeChoices: {},
-  zonePre: {},
-  zoneOff: new Set(),
-  pmods: new Set(),
-  pweapons: new Map(),
-  psilenceUnwilling: new Map(),
-  shorting: 0,
-  summonCount:0,summonTraits:0,zombieSize:0,
-};
+export const state = {};
+resetAction();
 
 /** Material and custom Hardness are mutually exclusive. A preset can be deselected. */
 export function chooseHardnessPreset(value) {
@@ -80,7 +62,8 @@ export function runningValue(actor) {
 }
 
 export function resetAction() {
-  Object.assign(state,{abilityId:null,abilityChoice:null,abilityTrait:null,abilitySkill:null,abilityPool:null,abilityFatigue:1,disarm:false,breakThings:false,hardnessPreset:null,hardnessCustom:"",flat:0,flatDamage:0,testItem:null,rate:1,trait:null,recipientKey:null,skipSupport:false,defense:null,
+  for(const key of Object.keys(state))delete state[key];
+  Object.assign(state,{actorUuid:null,abilityId:null,abilityChoice:null,abilityTrait:null,abilitySkill:null,abilityPool:null,abilityFatigue:1,disarm:false,breakThings:false,hardnessPreset:null,hardnessCustom:"",flat:0,flatDamage:0,testItem:null,rate:1,trait:null,recipientKey:null,skipSupport:false,defense:null,
     choice:"distracted",feint:false,group:false,noWild:false,charge:false,
     shape:null,excluded:new Set(),pin:null,powerId:null,magicPower:null,spellstrikeWeapon:null,spellstrikeChoice:null,spellstrikeTrue:false,spellstrikeWeaponDamage:0,pcastTrait:null,pmods:new Set(),pweapons:new Map(),aspect:null,ptrait:null,pchoice:null,psilenceUnwilling:new Map(),psize:1,summonCount:0,summonTraits:0,zombieSize:0,cantrip:false,mraise:false,godMode:false,pdamage:null,pcastAction:null,manualDamage:"",manualAP:0,manualHeavy:false,supportManual:0,shorting:0,blindPre:null,zonePre:{},zoneOff:new Set()});
   state.mode = "idle";
@@ -166,13 +149,9 @@ export function sightTrait(verb, item) {
   return verb === "test" && ["fighting", "shooting"].includes(swid);
 }
 
-/** Chips that are on for this action: manual selections plus the actor's current Wild Attack status. */
+/** Only the current action's selections; actual effects remain native actor data. */
 export function activeChips(actor) {
-  const on = new Set(state.chips);
-
-  // Wild Attack lasts the whole turn once taken (SWPF Situational Rules), so the status turns it on.
-  if (actor?.statuses?.has("wild-attack")) on.add("wild");
-  return on;
+  return new Set(state.chips);
 }
 
 /** Toggle a chip, honouring groups and exclusions. Selections are local to the loaded action. */
@@ -202,9 +181,9 @@ export function toggleChip(actor, id) {
 
 /**
  * Locked chips can't be changed: the Desperate Attack chips while the Wild Attack status is on, since the
- * two can't be combined. Wild Attack itself is not locked: clicking it removes the status (bar.js).
+ * two can't be combined. Wild Attack is already active; it is not a new selected action chip.
  */
 export function isLocked(actor, id) {
   if (!actor?.statuses?.has("wild-attack")) return false;
-  return id !== "wild" && !!CHIPS[id]?.excludes?.includes("wild");
+  return id === "wild" || !!CHIPS[id]?.excludes?.includes("wild");
 }

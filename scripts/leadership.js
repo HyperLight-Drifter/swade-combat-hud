@@ -2,10 +2,10 @@ import {nativeRuleModifier,nativeRuleChange} from "./native-data.js";
 // One range/eligibility rule for active and passive Leadership. No persistent aura.
 import {distanceInSquares,hasEdge} from "./swade.js";
 export const commandRange=a=>hasEdge(a,"command-presence")?10:5;
-export function commandEligible(source,target){
+export function commandEligible(source,target,{checkRange=true}={}){
   const a=source?.actor,b=target?.actor;
   return !!(a&&b&&source!==target&&a.uuid!==b.uuid&&source.document.disposition===target.document.disposition&&
-    source.document.disposition!==0&&(!b.isWildcard||hasEdge(a,"natural-leader"))&&distanceInSquares(source,target)<=commandRange(a));
+    source.document.disposition!==0&&(!b.isWildcard||hasEdge(a,"natural-leader"))&&(!checkRange||distanceInSquares(source,target)<=commandRange(a)));
 }
 export function leadershipToken(actor,token=null){
   if(token?.actor?.uuid===actor?.uuid)return token;

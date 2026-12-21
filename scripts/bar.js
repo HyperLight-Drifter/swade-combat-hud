@@ -156,7 +156,7 @@ export class ActionBar {
   #defaults(actor,item) {
     this.#dropUnusableChips(actor);
     const swid=this.#swid(actor,item);
-    if(["fighting","athletics"].includes(swid)&&!state.noWild&&enraged(actor)&&
+    if(["fighting","athletics"].includes(swid)&&!state.noWild&&enraged(actor)&&!actor.statuses?.has("wild-attack")&&
        !state.chips.has("desp2")&&!state.chips.has("desp4")) state.chips.add("wild");
     if(!this.#canAim(swid,item)) {
       state.chips.delete("aim2");state.chips.delete("aim4");
@@ -556,6 +556,7 @@ export class ActionBar {
       .map(([id, def]) => {
         const locked = isLocked(actor, id);
         let hint = def.hint;
+        if(id==="wild"&&actor.statuses?.has("wild-attack"))hint="active this turn";
         if (!hint && def.attack) {
           const targets=[...game.user.targets],t=targets.length===1?targets[0]:null;
           const val=id==="ran"?runningValue(actor):magusMapHint(actor,id,def.attack.value);
@@ -713,7 +714,6 @@ export class ActionBar {
         else await ensureStatus(actor,"defending");
       } finally {
         this.turnPending=false;
-        if(this.actor===actor)Object.assign(state,{verb:"attack",mode:"choosing",actorUuid:actor.uuid});
         this.render();
       }
       return;
@@ -800,13 +800,6 @@ export class ActionBar {
     }
     if (d.dmg) {
       state.damageKey = state.damageKey === d.dmg ? "damage" : d.dmg;
-      return this.render();
-    }
-    // Wild Attack taken earlier sits on the actor as SWADE's status; clicking the chip removes the status.
-    if (d.chip === "wild" && actor.statuses?.has("wild-attack")) {
-      state.noWild=true;
-      state.chips.delete("wild");
-      await actor.toggleStatusEffect("wild-attack", { active: false });
       return this.render();
     }
     if (d.chip) {
@@ -1074,9 +1067,7 @@ export class ActionBar {
     });
     mem.ran = true;
     mem.ranPending = true;
-    if(this.loaded) state.chips.add("ran");
-
-    this.render();
+    this.cancel();
   }
 }
 

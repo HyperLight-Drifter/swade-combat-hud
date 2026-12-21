@@ -8,7 +8,7 @@ import {leadershipBonus} from "./leadership.js";
 import { CHIPS, chipMod, disarmObjectScale, normalizeDisarm } from "./config.js";
 import {
   additionalActions, actionTraitName, confirmExtraCritfail, resolveDefense, getTrait, hasEdge, isArmed, isUnarmedItem,
-  rollDamage, rollTrait, show3d, traitDice, traitDieLabel, traitLabel, traitSwid, rangeBands, distanceInSquares,
+  rollDamage, rollTrait, show3d, traitDice, traitDieLabel, traitLabel, traitSwid,
 } from "./swade.js";
 import { isImprovised, isTemporary, isSpiritualWeapon } from "./improvised.js";
 import {
@@ -59,17 +59,14 @@ function attackItem(item, swid, thrown) {
   return range && (type===0||brute) ? copy({ "system.rangeType": 2, "system.range": range }) : item;
 }
 
-/** A throw past Long Range is not allowed (no Extreme Range for thrown weapons). Returns a warning or "". */
-export function throwTooFar(ctx, target) {
-  if (!ctx.thrown || !target || !ctx.token) return "";
-  const long = rangeBands(ctx.item)?.long;
-  if (!long) return "";
-  const d = distanceInSquares(ctx.token.document, target.document);
-  return d > long + 0.001 ? `${target.name} is ${Math.round(d)}" away, beyond Long Range (${long}") for a throw.` : "";
-}
-
 function strengthSides(actor) {
   return Number(actor.system.attributes?.strength?.die?.sides) || 4;
+}
+
+/** Wild Attack is a native turn-long rule, not remembered HUD input. */
+export async function activateWildAttack(ctx) {
+  if(ctx.chips.has("wild")&&!ctx.actor.statuses.has("wild-attack"))
+    await ctx.actor.toggleStatusEffect("wild-attack",{active:true});
 }
 
 /** Attack modifiers chosen on the bar plus the automatic ones this module adds. */
@@ -222,12 +219,6 @@ export async function performAttack(ctx) {
   const targets = Array.from(game.user.targets).filter((t) => t.actor);
   const target = ctx.multi||isBreakThings(ctx) ? null : targets[0] ?? null;
   if(ctx.disarm&&!ctx.multi)normalizeDisarm(ctx.chips);
-  const tooFar = throwTooFar(ctx, target);
-  if (tooFar) {
-    ui.notifications.warn(tooFar);
-    return false;
-  }
-
   // Ammo, as the system checks it.
   const resources = ctx.multi ? ctx.multi.cost : action ? (action.resourcesUsed ?? 1) : undefined;
   // Powers spend Power Points when they settle (powers.js), never through the system's consume().
@@ -237,11 +228,7 @@ export async function performAttack(ctx) {
     return false;
   }
 
-  // Wild Attack is the system's status (as the SWPF Wild Attack macro sets it); it adds +2/+2 and Vulnerable.
-  if (ctx.chips.has("wild") && !actor.statuses.has("wild-attack")) {
-    await actor.toggleStatusEffect("wild-attack", { active: true });
-  }
-
+  await activateWildAttack(ctx);
   const { mods, nonStacking } = attackModifiers(ctx, target);
   if (ctx.multi?.penalty) mods.push({ label: "Sweep", value: ctx.multi.penalty });
   if (ctx.powerMods) mods.push(...ctx.powerMods);

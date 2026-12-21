@@ -1,5 +1,5 @@
 import {specialAbilities} from "./action-policy.js";
-import {soulDrain} from "./resources.js";
+import {soulDrain,castingPools} from "./resources.js";
 import {onCombatEvent} from "./combat-events.js";
 import {actorRank,ruleItem} from "./native-data.js";
 import {chip as renderChip,row,panel as renderPanel} from "./components.js";
@@ -17,7 +17,7 @@ import {esc} from "./extras.js";
 import {heading,portraitOf,resultLine,cardHtml} from "./view.js";
 import {showPopup,closePopup} from "./popups.js";
 import {modeData,spendBennyFor,postAttackCard} from "./card.js";
-import {distanceInSquares,hasEdge,rollTrait,previewModifiers,getTrait,traitDieLabel,traitLabel,show3d} from "./swade.js";
+import {hasEdge,rollTrait,previewModifiers,getTrait,traitDieLabel,traitLabel,show3d} from "./swade.js";
 import {record,counters,reroll,inspireAllies,performInspire,postNativeTrait,postNativeTarget,nativeTraitChips} from "./checks.js";
 import {inspirationContext} from "./inspiration.js";
 import {payer} from "./wounds.js";
@@ -64,7 +64,7 @@ const abilityChip=(kind,key,name,on=false,disabled=false)=>renderChip("ability-"
 const hint=text=>row("",`<span>${esc(text)}</span>`);
 const mercyConditions=t=>["shaken","distracted","vulnerable"].filter(s=>t?.actor?.statuses.has(s));
 const mercyChoice=t=>{const list=mercyConditions(t);return list.includes(state.abilityChoice)?state.abilityChoice:list[0];};
-const pools=a=>Object.entries(a.system.powerPoints??{}).filter(([,p])=>Number(p.max)>Number(p.value));
+const pools=a=>castingPools(a).filter(p=>p.max>p.value).map(p=>[p.key,p]);
 export function loadAbility(a,token,id) {
   if(isNativeId(id)?!nativeChoice(a,id,null,specialIds(a)).action:!available(a,id))return;
   Object.assign(state,{mode:"loaded",abilityId:id,abilityChoice:null,abilityTrait:null,abilitySkill:"battle",abilityPool:pools(a)[0]?.[0]??null,abilityFatigue:1,flat:0,edgeChoices:{}});
@@ -246,10 +246,6 @@ function popup(a,id,html,apply,label="Apply") {
   showPopup(el,{front:true});
   return el;
 }
-function targets(token,range=Infinity,self=false) {
-  return (canvas.tokens.placeables??[]).filter(t=>t.actor&&(self||t!==token)&&t.visible&&
-    (game.user.isGM||!t.document.hidden)&&(t===token||distanceInSquares(token,t)<=range));
-}
 export async function handleAbility(req,user) {
   const a=fromUuidSync(req.actor), source=fromUuidSync(req.source)?.object, t=req.target?fromUuidSync(req.target)?.object:null;
   const id=req.edgeAbility;
@@ -262,12 +258,10 @@ export async function handleAbility(req,user) {
     if(!await spendBennyFor(a,{allowGM:false}))throw Error("No Benny available.");await b.getBenny();await post(a,"Common Bond","Gave a Benny to "+t.name);return;
   }
   if(id==="mercy") {
-    if(distanceInSquares(source,t)>die(a,"spirit")) throw Error("Recipient is outside Spirit range.");
     if(!["distracted","vulnerable","shaken"].includes(req.condition)||!b.statuses.has(req.condition)) throw Error("Recipient does not have that condition.");
     await removeStatus(b,req.condition);await post(a,"Mercy",t.name+": removed "+req.condition);return;
   }
   if(id==="detect-evil") {
-    if(distanceInSquares(source,t)>die(a,"smarts"))throw Error("Subject is outside Smarts range.");
     await post(a,"Detect Evil","Examines "+t.name+". GM: reveal whether the subject is Evil.");return;
   }
   if(id==="smite-evil") {
@@ -542,7 +536,7 @@ export async function performAbility(a,token,target,event) {
     if(!selected)throw Error("No Action Card remaining.");
     if(!target)throw Error("Choose a target token.");
     await tacticianRequest(a,token,"offer",{card:selected.id,target});
-    return !tacticianCards(a)?.some(x=>!x.used);
+    return true;
   } else if(targetedAbility(a,id)){
     if(!target?.actor||(!abilityAllowsSelf(a,id)&&target===token))throw Error("Choose a target token.");
     if(id==="mercy"&&!mercyChoice(target))throw Error("No eligible condition on this target.");

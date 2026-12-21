@@ -139,6 +139,13 @@ export function rangeBands(item) {
   return { short, medium, long };
 }
 
+/** Native ranged penalty band; distance never invalidates an explicitly chosen target. */
+export function rangeBandModifier(distance,bands) {
+  if(!bands)return null;
+  const rm=CONFIG.SWADE.rollModifiers.range.modifiers;
+  return distance>bands.long?rm.extreme:distance>bands.medium?rm.long:distance>bands.short?rm.medium:null;
+}
+
 /** Centres of the grid spaces a token occupies (its centre on a gridless scene). */
 function spaceCenters(token) {
   const doc = token?.document ?? token;
@@ -249,8 +256,7 @@ export function adjustTargetMods(src, tgt, item, ranged, melee, additional, best
     const bands = ranged && item?.type !== "power" ? rangeBands(item) : null;
     if (bands && src && tgt) {
       const d = distanceInSquares(src, tgt);
-      const rm = CONFIG.SWADE.rollModifiers.range.modifiers;
-      const pick = d > bands.long ? rm.extreme : d > bands.medium ? rm.long : d > bands.short ? rm.medium : null;
+      const pick = rangeBandModifier(d,bands);
       if (pick) {
         const value=rangePenalty(src?.actor??item?.actor,pick.value);
         if(value)additional.push({label:game.i18n.localize(pick.label)+(value!==pick.value?" (Farsight)":""),value,schRange:true});

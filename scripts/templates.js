@@ -114,7 +114,7 @@ export function tokensUnder(geom, casterToken) {
     (game.user.isGM || !t.document.hidden) && !(geom.kind === "polygon" && t === casterToken) && covers(geom, t));
 }
 
-/** Distance in squares from the caster's footprint to a point (blast centres must be in range). */
+/** Distance in squares from the caster's footprint to a point (range penalties and deviation). */
 export function squaresTo(casterToken, point) {
   const r = tokenRect(casterToken);
   const cx = Math.max(r.x, Math.min(point.x, r.x + r.w)), cy = Math.max(r.y, Math.min(point.y, r.y + r.h));

@@ -24,9 +24,41 @@ export function poolOf(actor,key="general") {
   const k=key&&Object.hasOwn(pools,key)?key:"general";
   return {key:k,value:Number(pools[k]?.value)||0,max:Number(pools[k]?.max)||0};
 }
+/** A single ordinary background with a matching named pool and an equal-capacity
+ * general pool identifies the duplicate layout in the official SWPF pregens.
+ * Never infer identity from PP balances alone or modify actor/item data. */
+export function duplicateClassPool(actor) {
+  const pools=actor?.system?.powerPoints??{};
+  const named=Object.keys(pools).filter(k=>k!=="general"&&Number(pools[k]?.max)>0);
+  const items=Array.from(actor?.items??[]);
+  const edges=actor?.itemTypes?.edge??items.filter(i=>i.type==="edge");
+  const backgrounds=edges.filter(i=>String(i.system?.swid??"").startsWith("arcane-background-"));
+  const powers=actor?.itemTypes?.power??items.filter(i=>i.type==="power");
+  if(edges.some(i=>String(i.system?.swid??"").startsWith("mystic-powers-"))||
+     powers.some(p=>!!p.system?.arcane&&p.system.arcane!==named[0]))return null;
+  if(named.length!==1||backgrounds.length!==1||Number(pools.general?.max)<=0||Number(pools.general?.max)!==Number(pools[named[0]].max))return null;
+  const slug=named[0].trim().toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  // Magus has its own explicit class-pool handling, including Arcana.
+  if(slug==="magus"||backgrounds[0].system.swid!=="arcane-background-"+slug)return null;
+  return named[0];
+}
 export function powerPool(actor,item) {
   const key=item?.system?.arcane||"general";
+  if(key!=="general"||item?.system?.innate)return poolOf(actor,key);
+  const duplicate=duplicateClassPool(actor);
+  const powers=actor?.itemTypes?.power??Array.from(actor?.items??[]).filter(i=>i.type==="power");
+  if(duplicate&&powers.some(p=>!p.system?.innate&&p.system?.arcane===duplicate))return poolOf(actor,duplicate);
   return poolOf(actor,key);
+}
+/** Shared inventory for recharge, draining and Soul Drain. Keep genuine independent pools. */
+export function castingPools(actor) {
+  const configured=Object.keys(actor?.system?.powerPoints??{}).map(key=>poolOf(actor,key)).filter(p=>p.max>0);
+  const duplicate=duplicateClassPool(actor);
+  if(!duplicate)return configured;
+  const powers=actor?.itemTypes?.power??Array.from(actor?.items??[]).filter(i=>i.type==="power");
+  if(powers.some(item=>!item.system?.innate&&item.system?.arcane===duplicate))
+    return configured.filter(p=>p.key!=="general");
+  return powers.some(item=>!item.system?.innate&&!item.system?.arcane)?configured.filter(p=>p.key!==duplicate):configured;
 }
 export async function changePP(actor,key,delta,{cap=false,requireFull=false}={}) {
   return serializeFor(actor,async()=>{

@@ -6,16 +6,14 @@
 
 ![Combat menu with maneuvers and weapons](images/combat-selection.webp)
 
-*The Combat chooser contains a row of maneuvers, readied weapons, and a separate row of improvised weapons.*
+*The Combat chooser contains a row of maneuvers, **equipped** weapons, and a separate row of improvised weapons.*
 
-1. Click **Combat** and choose a weapon. For an improvised weapon, use the Light, Medium or Heavy entries in the bottom row.
-2. Choose the attack mode and modifiers. Only relevant or available actions are offered, such as Fighting, Shooting, throwing, Frenzy or Sweep.
+1. Click **Combat** and choose a weapon. Only equipped weapons are displayed. For an improvised weapon, use the Light, Medium or Heavy entries in the bottom row.
+2. Choose the attack skill and mode and modifiers. Only relevant or available actions are offered, such as Fighting and Athletics, Shooting, Frenzy or Sweep.
 3. Click the target or double-click it directly to attack. For an untargeted roll, double-click empty ground.
 4. Review the attack in chat. Hit and damage results are calculated using the target and selected modifiers. Follow the [chat and damage guide](chat-and-damage.md) to apply the result.
 
 ![A longsword attack with available modifiers](images/combat-modifiers.webp)
-
-*The selected options are visible before rolling. Attack and Damage accept different manual adjustments; use the relevant control rather than entering the same modifier twice.*
 
 For multi-die attacks, see [Frenzy and Rate of Fire](multi-target-attacks.md).
 
@@ -33,7 +31,7 @@ Choose **Push**, select Strength or Athletics, set relevant modifiers, and doubl
 
 ![Resolved Push card](images/push-result.webp)
 
-*After resolving both rolls, the card displays the outcome and the permitted movement. Click Apply for the automated condition, then move the target manually as appropriate. The GM handles obstacles and positioning.*
+*After resolving both rolls, the card displays the outcome and the permitted movement. Click Apply for the automated condition and owner will manually move the token in a direction you choose.*
 
 ### Grapple and Break Free
 
@@ -59,8 +57,8 @@ Select **Deal Damage** to enter a fixed damage total or dice formula and any app
 - **Defend** toggles the appropriate status.
 - **Run** rolls running movement and makes applicable running modifiers available.
 - **Hold** and related controls work with the normal combat tracker when available. End ordinary turns using the tracker.
-- **Conv.** is available for eligible characters when the system's Conviction rule is enabled.
+- **Conv.** is a default rule for Pathfinder, but has to be enabled in SWADE settings.
 
-Opportunities for special attacks such as counterattacks or free attacks can be handled using an ordinary weapon attack when the GM or player identifies the opportunity.
+Opportunities for special attacks such as counterattacks or free attacks can be handled using an ordinary weapon attack when you identify the opportunity.
 
 **Next:** [Multi-target attacks](multi-target-attacks.md)

@@ -2,7 +2,7 @@ import {HERO_ACT,HERO_POOL,specialCharge,setSpecialCharges,currentEncounter} fro
 // Inspiration is a free reroll, not a Benny. It is offered on the receiving roll,
 // not handed out in advance. The bard's consent remains a table decision.
 import {MODULE_ID} from "./config.js";
-import {distanceInSquares,hasEdge} from "./swade.js";
+import {hasEdge} from "./swade.js";
 import {request} from "./turns.js";
 import {esc} from "./extras.js";
 
@@ -19,7 +19,6 @@ function eligible(bard,recipient,user) {
   const b=bard?.actor,r=recipient?.actor,f=pool(b);
   return !!(b&&r&&b.uuid!==r.uuid&&hasEdge(b,"inspire-heroics")&&f?.left>0&&
     f.combat===currentEncounter(b)&&!b.system.status?.isIncapacitated&&!bard.document.hidden&&
-    distanceInSquares(bard,recipient)<=Number(b.system.attributes.smarts.die.sides)&&
     (user.isGM||!recipient.document.hidden));
 }
 function tokenFor(a,uuid) {

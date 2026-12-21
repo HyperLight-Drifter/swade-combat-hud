@@ -2,7 +2,7 @@ import {assignedSightMods} from "./edge-mods.js";
 import {visionPenalty,illuminationMod} from "./ancestries.js";
 import { CHIPS, MODULE_ID, chipMod, disarmObjectScale, normalizeDisarm } from "./config.js";
 import { additionalActions, assignedModifiers, distanceInSquares, hasEdge, show3d } from "./swade.js";
-import { attackModifiers, buildAttackContext, performAttack, rollHitDamage, targetNumber, throwTooFar } from "./attack.js";
+import { attackModifiers, buildAttackContext, performAttack, rollHitDamage, targetNumber } from "./attack.js";
 import { saveCard, hitRecord } from "./card.js";
 import { itemOf,isSpiritualWeapon } from "./improvised.js";
 import { applyPowerCtx, arcaneResistance, isHostile } from "./powers.js";
@@ -195,12 +195,6 @@ export async function assign(message,target,local,expected,flat,flatDamage) {
   const die = dice[expected];
   if (!target?.actor) target = null;
   if (!die || (target && target === ctx.token)) return;
-  const tooFar = throwTooFar(ctx, target);
-  if (tooFar) return ui.notifications.warn(tooFar);
-  const reach = card.power?.rangeSquares;
-  if (target && reach != null && distanceInSquares(ctx.token.document, target.document) > reach + 0.001) {
-    return ui.notifications.warn(`${target.name} is beyond ${card.itemName}'s range (${card.power.range}).`);
-  }
   multi.rows.push(await makeRow(ctx,target,die,local,flat,flatDamage));
   if (multi.rows.length === dice.length) await resolve(message,card,ctx);
   else await saveCard(message,card);

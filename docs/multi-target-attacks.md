@@ -4,7 +4,7 @@
 
 ## Roll first, assign afterwards
 
-Unlike an ordinary attack, Frenzy and supported multi-die attacks let you distribute the rolled dice directly on the battlefield.
+Unlike an ordinary attack, Frenzy and supported multi-die attacks require you to roll first and select targets afterwards.
 
 1. Choose **Combat**, a weapon and the multi-die attack mode (for example, Frenzy or a higher Rate of Fire).
 2. Set the shared modifiers and declare your intended targets according to the rules at your table.
@@ -14,7 +14,7 @@ Unlike an ordinary attack, Frenzy and supported multi-die attacks let you distri
 
 ![Frenzy dice on the cursor with one die highlighted](images/frenzy-assignment.webp)
 
-*Valeros has two rolled attack dice to assign. The currently highlighted die is placed by clicking a token. The right-hand panel offers target-specific options such as Cover, Illumination, Called Shot and manual adjustments.*
+*Valeros has two rolled attack dice to assign - they are on the tip of the cursor, even though I didn't manage to screenshot the cursor itself :D. The currently highlighted die is placed by clicking a token. The right-hand panel offers target-specific options such as Cover, Illumination, Called Shot and manual adjustments.*
 
 One click assigns one die; you do not need to double-click each target. Clicking empty ground can assign an untargeted die. Applicable target-specific adjustments clear for the next assignment, so check the panel if two targets have different defenses or circumstances.
 
