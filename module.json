@@ -1,7 +1,7 @@
 {
   "id": "swade-combat-hud",
   "title": "SWADE Action Bar",
-  "description": "Replaces the macro hotbar with a combat action bar for SWADE: pick an action and its modifiers, click tokens to target, double-click to roll. Results land on one chat card with Apply, Apply to all and benny reroll. Traits, maneuvers, Conviction, multi-target attacks, Soak, Injuries, Disarm and Hold. Native item actions, standalone abilities and conditional modifiers.",
+  "description": "A quality-of-life action bar for Pathfinder for Savage Worlds, designed to streamline gameplay, targeting, rolls and automation.",
   "version": "0.11.4",
   "authors": [
     {
@@ -27,9 +27,12 @@
     "scripts/main.js"
   ],
   "styles": [
-    {
-      "src": "styles/bar.css"
-    }
+    "styles/bar.css"
   ],
-  "socket": true
+  "socket": true,
+  "url": "https://github.com/HyperLight-Drifter/swade-combat-hud",
+  "manifest": "https://raw.githubusercontent.com/HyperLight-Drifter/swade-combat-hud/main/module.json",
+  "download": "https://github.com/HyperLight-Drifter/swade-combat-hud/releases/download/v0.11.4/swade-combat-hud-0.11.4.zip",
+  "license": "https://github.com/HyperLight-Drifter/swade-combat-hud/blob/main/LICENSE",
+  "bugs": "https://github.com/HyperLight-Drifter/swade-combat-hud/issues"
 }
